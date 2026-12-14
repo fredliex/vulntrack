@@ -1,7 +1,7 @@
 # VulnTrack 分工計畫（工作坊 Break-out）
 
 > 依據：已核准的 `requirements.md`、`stories.md`（26 則故事）、`mockups.md`，放在 `aidlc/spaces/default/intents/261214-vulntrack-build/inception/` 下。
-> 團隊：PO 1 位、Dev 3 位、QA 1 位。
+> 團隊：D.C（PO 兼 QA）、彥志（Dev 1）、彥煒（Dev 2）、金泓（Dev 3）。成員 email 與角色對照見 `docs/team-roles.md`。
 > 這份計畫是 PO 的分工草案。AI-DLC 後面的 Units Generation 與 Delivery Planning 階段會產出正式的 Unit 切分與 Bolt 順序；兩者有出入時，以核准後的 Delivery Planning 為準。
 
 ## 1. 一句話目標
@@ -85,8 +85,8 @@ flowchart LR
 | 22 | 準備示範 fork：開啟 Issues 與 Dependabot、連接 AWS Security Agent、建立 fine-grained token（fork 已建立：`opendiamonds/juice-shop`，`.env` 設 `GITHUB_REPO=opendiamonds/juice-shop`） | PO | OQ2、OQ3 | — |
 | 23 | 確認 AWS Security Agent 的留言格式與帳號名稱，填入 `src/config.ts` | PO + Dev 3 | OQ1、OQ2 | #13、#22 |
 | 24 | 用 `aws-agents-for-devsecops` plugin 審查 juice-shop（放在 VulnTrack 資料夾外），挑一筆 finding 以來源「AWS Security Agent」手動登錄 | PO + QA | AC6.1.6、`vision.md` §5 備案 | #9 |
-| 25 | 技術驗證（spike）：Claude Code 非互動模式能否跑完 plugin 審查、輸出格式能否解析（先由 PO 在 Claude Code 中手動完成 setup） | Dev 1（骨架後）+ PO | OQ4 | #22 |
-| 26 | 實驗功能：平台觸發 AWS Security Agent 審查（runner 介面 + 假 runner、背景執行、zod 驗證、去重匯入、安全限制 A17） | Dev 1 | US1.6 | #12、#25 |
+| 25 | 技術驗證（spike）：Claude Code 非互動模式能否跑完 plugin 審查、輸出格式能否解析（先由 PO 在 Claude Code 中手動完成 setup） | Dev 3 + PO | OQ4 | #22 |
+| 26 | 實驗功能：平台觸發 AWS Security Agent 審查（runner 介面 + 假 runner、背景執行、zod 驗證、去重匯入、安全限制 A17） | Dev 3 | US1.6 | #12、#25 |
 
 ## 6. 報告大綱（上台用）
 

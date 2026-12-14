@@ -8,12 +8,12 @@
 
 - **Players**
   - Scrum Master（Optional）：—
-  - PM/PO：〈PO 姓名〉
+  - PM/PO：〈PO D.C〉dannielchung@gmail.com
   - Developers（Roles）：
-    1. 〈姓名〉（Dev：平台與骨架）
-    2. 〈姓名〉（Dev：分級與狀態規則）
-    3. 〈姓名〉（Dev：GitHub 與 AWS Security Agent 整合）
-    4. 〈姓名〉（QA）
+    1. 〈彥志〉（Dev：平台與骨架）sctaut@gmail.com
+    2. 〈彥煒〉（Dev：分級與狀態規則） Ericchou-22770@esunbank.com
+    3. 〈金泓〉（Dev：GitHub (掃描系統的REPO) 與 AWS Security Agent Plugin 整合）lzh-16687@esunbank.com
+    4. 〈D.C〉（QA）dannielchung@gmail.com
 - **Requirements**
   - 只在本機執行的漏洞管理網頁。從 GitHub 同步 Dependabot 與 AWS Security Agent 的漏洞，依「嚴重度 × 對外曝露 × 公開攻擊程式」自動排出 P1～P4 與修補期限（3／14／60／180 天）；一鍵開帶優先級 label 的 GitHub Issue；PR 合併、Issue 關閉後自動回寫「已修復」；填寫複測方式才能結案。
   - 定位：VulnTrack 是在漏洞來源上面一層的管理平台，不綁定特定雲廠商，可以把 CodeMender 和 AWS Security Agent 並列為漏洞來源。
