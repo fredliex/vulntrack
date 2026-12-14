@@ -28,3 +28,12 @@ aidlc/diagnostics/
 .aidlc/base-source-listing.tsv
 .claude/settings.local.json
 # END AI-DLC:gitignore
+
+# VulnTrack
+node_modules/
+.env
+.env.*
+!.env.example
+data/*.db
+data/*.db-*
+coverage/
