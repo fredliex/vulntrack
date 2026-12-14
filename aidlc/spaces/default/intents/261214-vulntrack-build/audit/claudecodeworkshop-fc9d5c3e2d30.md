@@ -3828,3 +3828,111 @@
 **Options**: ["拿掉 email 再推（建議）","照原樣推"]
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-12-14T06:22:07Z
+**Event**: HUMAN_TURN
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Origin**: person
+**Source**: typed
+**Message Id**: 020002bf
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261214-vulntrack-build/inception/refined-mockups/refined-mockups-questions.md","entries":{"Q1":"8663f03dc8d02b6d","Q2":"e961a16f2c507e5d","Q3":"7aeda7bfb616c8b6","Q4":"34e142c8c6b7dfc8","Q5":"26696178e40cb559","Q6":"2ce761f48961f358","Consolidated Summary Confirmation":"bd3c35d5324864ed"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T06:25:06Z
+**Event**: HUMAN_TURN
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Origin**: person
+**Source**: typed
+**Message Id**: bc5548e7
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261214-vulntrack-build/inception/refined-mockups/refined-mockups-questions.md","entries":{"Q1":"8663f03dc8d02b6d","Q2":"e961a16f2c507e5d","Q3":"7aeda7bfb616c8b6","Q4":"34e142c8c6b7dfc8","Q5":"26696178e40cb559","Q6":"2ce761f48961f358","Consolidated Summary Confirmation":"bd3c35d5324864ed"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T06:26:48Z
+**Event**: HUMAN_TURN
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Origin**: person
+**Source**: typed
+**Message Id**: 74fade1c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261214-vulntrack-build/inception/refined-mockups/refined-mockups-questions.md","entries":{"Q1":"8663f03dc8d02b6d","Q2":"e961a16f2c507e5d","Q3":"7aeda7bfb616c8b6","Q4":"34e142c8c6b7dfc8","Q5":"26696178e40cb559","Q6":"2ce761f48961f358","Consolidated Summary Confirmation":"bd3c35d5324864ed"}}
+
+---
+
+## System Install Allowed
+**Timestamp**: 2026-12-14T06:27:19Z
+**Event**: SYSTEM_INSTALL_ALLOWED
+**Stage**: domain-design
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Command**: sudo apt-get install -y gh 2>&1 | tail -2; gh --version | head -1
+**Message Id**: 74fade1c
+**Person Reply**: 你要幫我開啊
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T06:30:23Z
+**Event**: HUMAN_TURN
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Origin**: person
+**Source**: typed
+**Message Id**: 4901faa7
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261214-vulntrack-build/inception/refined-mockups/refined-mockups-questions.md","entries":{"Q1":"8663f03dc8d02b6d","Q2":"e961a16f2c507e5d","Q3":"7aeda7bfb616c8b6","Q4":"34e142c8c6b7dfc8","Q5":"26696178e40cb559","Q6":"2ce761f48961f358","Consolidated Summary Confirmation":"bd3c35d5324864ed"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T06:33:48Z
+**Event**: HUMAN_TURN
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Origin**: person
+**Source**: typed
+**Message Id**: e023e924
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261214-vulntrack-build/inception/refined-mockups/refined-mockups-questions.md","entries":{"Q1":"8663f03dc8d02b6d","Q2":"e961a16f2c507e5d","Q3":"7aeda7bfb616c8b6","Q4":"34e142c8c6b7dfc8","Q5":"26696178e40cb559","Q6":"2ce761f48961f358","Consolidated Summary Confirmation":"bd3c35d5324864ed"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-14T06:36:17Z
+**Event**: HUMAN_TURN
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Origin**: person
+**Source**: picker
+**Picked**: ["白名單（建議）","預設分支全掃（建議）","除了我剛剛說自動掃描外，也要可以支援手動上傳報告"]
+**Message Id**: 442f940a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261214-vulntrack-build/inception/refined-mockups/refined-mockups-questions.md","entries":{"Q1":"8663f03dc8d02b6d","Q2":"e961a16f2c507e5d","Q3":"7aeda7bfb616c8b6","Q4":"34e142c8c6b7dfc8","Q5":"26696178e40cb559","Q6":"2ce761f48961f358","Consolidated Summary Confirmation":"bd3c35d5324864ed"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-14T06:36:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Question**: 使用者輸入的目標系統 GitHub URL，要限制哪些可以掃？（平台會先 clone 再交給 plugin 掃描）
+**Reply**: 白名單（建議）
+**Options**: ["白名單（建議）","任何公開 repo","任何 repo 含私有"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-14T06:36:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Question**: 掃描範圍是什麼？
+**Reply**: 預設分支全掃（建議）
+**Options**: ["預設分支全掃（建議）","可指定分支","只掃差異"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-14T06:36:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 05ecd239-7844-4838-9cef-058219e911af
+**Question**: 掃描報告要怎麼記錄到平台？
+**Reply**: 除了我剛剛說自動掃描外，也要可以支援手動上傳報告
+**Options**: ["掃描紀錄＋漏洞（建議）","只建漏洞"]
+
+---

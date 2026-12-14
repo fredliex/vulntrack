@@ -144,18 +144,26 @@
   - Given token 已過期
     When 同步
     Then 顯示「GitHub 同步失敗：請確認 token」，漏洞數量和內容不變
-- **FR4.9 由平台觸發 AWS Security Agent 審查（實驗功能，快速 MVP）**：使用者按「執行 AWS Security Agent 審查」，平台在本機以子程序呼叫已安裝的 Claude Code CLI（非互動模式），由它執行 `aws-agents-for-devsecops` plugin 審查 `.env` 的 `SECURITY_AGENT_TARGET_DIR` 指定的 juice-shop 本機副本；完成後把每筆 finding 匯入為漏洞：來源「AWS Security Agent」、狀態「新發現」、待分級（嚴重度若 finding 有提供則帶入，否則空白），以 finding 的識別碼（無識別碼時以「檔案 + 行號 + 標題」）去重。[PO 決定 2026-12-14][assumption A17]
-  - Given `.env` 沒有設定 `SECURITY_AGENT_ENABLED=true` 或 `SECURITY_AGENT_TARGET_DIR`
-    Then 按鈕停用並說明原因，其他功能照常
-  - Given 審查回傳 2 筆 finding
-    When 審查完成
-    Then 建立 2 筆待分級的 AWS Security Agent 漏洞；再執行一次相同的審查不會重複建立
-  - Given 審查進行中
-    When 又按一次
-    Then 不啟動第二次審查，顯示「AWS Security Agent 審查進行中」
-  - Given 審查失敗、逾時（上限 15 分鐘）或輸出格式不符
-    Then 顯示「AWS Security Agent 審查失敗」與原因類別，不寫入任何資料，不回 HTTP 500
-- **FR4.10 手動登錄 AWS Security Agent 結果**：同 FR1.1，手動新增時來源可選「AWS Security Agent」，作為 FR4.9 無法使用時的備案。[PO 決定 2026-12-14]
+- **FR4.9 依目標系統的 GitHub URL 觸發 AWS Security Agent 掃描（實驗功能，快速 MVP）**：使用者在「掃描」頁輸入目標系統的 GitHub repo URL，按「開始掃描」。平台先檢查 URL 在白名單內，把該 repo 的預設分支最新版本淺層 clone（`--depth 1`）到本機的掃描工作目錄，再以子程序呼叫已安裝的 Claude Code CLI（非互動模式），由它執行 `aws-agents-for-devsecops` plugin 對整個 repo 做程式碼審查。完成後：(1) 建立一筆「掃描紀錄」：目標 URL、commit、開始與結束時間、狀態、finding 數、報告摘要；(2) 每筆 finding 匯入為漏洞：來源「AWS Security Agent」、狀態「新發現」、待分級（finding 有嚴重度就帶入，否則空白）、受影響系統為 repo 名稱、連回該次掃描紀錄；以「目標 repo + finding 識別碼」（沒有識別碼時用「repo + 檔案 + 行號 + 標題」）去重。[PO 決定 2026-12-14][assumption A17]
+  - Given URL 不是 `https://github.com/<owner>/<repo>` 格式，或 owner 不在 `.env` 的 `SECURITY_AGENT_ALLOWED_OWNERS` 白名單
+    When 開始掃描
+    Then 拒絕並說明原因，不 clone、不啟動掃描
+  - Given `.env` 沒有設定 `SECURITY_AGENT_ENABLED=true`
+    Then 「開始掃描」按鈕停用並說明原因，「上傳報告」與其他功能照常
+  - Given 掃描回傳 2 筆 finding
+    When 掃描完成
+    Then 掃描紀錄顯示「完成，2 筆」，並建立 2 筆待分級的 AWS Security Agent 漏洞；再掃描同一個 repo 同樣的 finding 不重複建立
+  - Given 已有一個掃描進行中
+    When 又開始一個掃描
+    Then 不啟動第二個，顯示「AWS Security Agent 掃描進行中」
+  - Given clone 失敗、掃描失敗、逾時（上限 15 分鐘）或輸出格式不符
+    Then 掃描紀錄狀態為「失敗」並顯示原因類別，不建立任何漏洞，不回 HTTP 500
+- **FR4.11 手動上傳 AWS Security Agent 報告**：使用者在「掃描」頁上傳一份 AWS Security Agent 的報告檔（JSON，至少支援 `aws securityagent list-findings` 的輸出格式；plugin 報告的格式在 OQ4 確認後加入），並填寫目標系統的 GitHub URL（同樣檢查白名單）。平台建立一筆來源為「上傳」的掃描紀錄，並依 FR4.9 的規則把每筆 finding 匯入為待分級漏洞並去重。[PO 決定 2026-12-14]
+  - Given 上傳一份含 3 筆 finding 的有效報告
+    Then 建立 1 筆掃描紀錄（來源「上傳」）與 3 筆待分級漏洞
+  - Given 檔案不是 JSON、格式不符或超過 1 MB
+    Then 拒絕並標出原因，不建立任何資料
+- **FR4.10 手動登錄 AWS Security Agent 結果**：同 FR1.1，手動新增時來源可選「AWS Security Agent」，作為 FR4.9、FR4.11 都無法使用時的備案。[PO 決定 2026-12-14]
 
 ### FR5 一鍵開 GitHub Issue
 
@@ -243,7 +251,7 @@
 - **A13** 種子資料的發現日期是相對於啟動當天往前推的天數，不是固定日期。
 - **A14** 回應速度目標以 1,000 筆為上限估計；本機單人使用不會超過這個量級。
 - **A15** 示範 fork 是公開的，所以 VulnTrack 開的 Issue（標題、說明、期限）也公開。juice-shop 是 OWASP 故意寫滿漏洞的公開練習專案，它的漏洞本來就公開，不含公司資料，所以可以接受。[Q9]
-- **A17** FR4.9 的安全邊界：預設關閉（`SECURITY_AGENT_ENABLED=true` 才啟用）；只能審查 `SECURITY_AGENT_TARGET_DIR` 一個固定目錄；子程序的參數由程式固定組成，不接受使用者輸入的文字；限制 Claude Code 可用的工具（只允許讀檔與該 plugin 的審查工具，不允許任意 shell 與寫檔）；同一時間只跑一個審查；輸出一律當成不受信任的資料，以 zod 驗證後才寫入；log 不寫 finding 內容與程式碼片段（NFR9）。測試以注入的假 runner 取代真的 Claude Code（同 NFR1 的假 GitHub client 原則）。
+- **A17** FR4.9／FR4.11 的安全邊界：自動掃描預設關閉（`SECURITY_AGENT_ENABLED=true` 才啟用）；目標 URL 只接受 `https://github.com/<owner>/<repo>` 格式，owner 必須在 `SECURITY_AGENT_ALLOWED_OWNERS` 白名單內，owner 與 repo 名稱只允許英數、`-`、`_`、`.`；clone 只到平台專用的掃描工作目錄（`data/scans/<掃描編號>/`），掃描結束後刪除；子程序以參數陣列呼叫（不經過 shell），參數由程式組成，使用者輸入只有已驗證的 owner／repo；Claude Code 的可用工具受限（只允許讀檔與該 plugin 的審查工具，不允許任意 shell 與寫檔）；被掃描的程式碼與 finding 一律當成不受信任的資料（可能含提示注入），輸出以 zod 驗證後才寫入；同一時間只跑一個掃描；上傳檔案上限 1 MB、只接受 JSON；log 不寫 finding 內容與程式碼片段（NFR9）。測試以注入的假 runner 與假 clone 取代真的 Claude Code 與 git（同 NFR1 的假 GitHub client 原則）。
 - **A16** GitHub 上的 fork 預設關閉 Issues，Dependabot 警示也要另外開啟；這兩項由使用者在 fork 的設定中手動開啟，VulnTrack 不負責。
 
 ## 6. 不包含
@@ -262,5 +270,5 @@
 
 - **OQ1** AWS Security Agent 在 PR 上的留言格式還沒看過：標題取「第一行文字」是否合適，要等看到實際留言再確認（A8）。[vision §4]
 - **OQ2** AWS Security Agent 的留言帳號名稱，看到實際留言後填入 `src/config.ts`。[Q7]
-- **OQ4** FR4.9 的 plugin 在非互動模式下能否完成審查、輸出格式為何（需要可解析的 JSON 或固定格式），要先做技術驗證（spike）；setup（Agent Space、IAM role、S3 bucket）必須事先由人在 Claude Code 中手動完成並核准，平台不執行 setup。
+- **OQ4** FR4.9 的 plugin 在非互動模式下能否完成整個 repo 的審查、輸出格式為何；FR4.11 要支援的 plugin 報告格式（需要可解析的 JSON 或固定格式），要先做技術驗證（spike）；setup（Agent Space、IAM role、S3 bucket）必須事先由人在 Claude Code 中手動完成並核准，平台不執行 setup。
 - **OQ3** vision.md §5 原本寫「本專案自己的 repo 連接 AWS Security Agent」。依 Q6、Q9，改成連接到 juice-shop 的公開 fork；VulnTrack 自己的 repo 不必連接。若 AWS Security Agent 串接無法完成，仍可用 vision.md 的備案：用 Claude Code 的 `aws-agents-for-devsecops` plugin 審查，並手動登錄一筆 finding。

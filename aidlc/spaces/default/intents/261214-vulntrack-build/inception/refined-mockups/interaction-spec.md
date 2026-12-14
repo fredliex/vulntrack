@@ -49,7 +49,7 @@
 | Field | Value |
 |---|---|
 | Component | SiteNav |
-| Description | 全站導覽：漏洞列表、總覽、新增漏洞 |
+| Description | 全站導覽：漏洞列表、總覽、掃描、新增漏洞 |
 | Category | navigation |
 
 ### States
@@ -65,7 +65,7 @@
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
-| current | `'list' \| 'overview' \| 'new' \| null` | yes | — | 目前頁面；詳細頁與編輯頁為 `'list'` |
+| current | `'list' \| 'overview' \| 'scans' \| 'new' \| null` | yes | — | 目前頁面；詳細頁與編輯頁為 `'list'`，掃描紀錄頁為 `'scans'` |
 
 ### Responsive Behaviour
 
