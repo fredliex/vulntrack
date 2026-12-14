@@ -8,7 +8,7 @@ import { ScanStepError, type RepoCloner, type ScanRunner, type ScanWorkspace } f
 import { parseReport, type ReportError } from "./report.js";
 import { parseTargetUrl, type TargetRepo, type TargetUrlError } from "./targetUrl.js";
 
-export const SCAN_TIMEOUT_MS = 15 * 60 * 1000;
+export const SCAN_TIMEOUT_MS = 60 * 60 * 1000;
 
 export type ScanFailureKind =
   "clone_failed" | "runner_missing" | "runner_failed" | "timeout" | "invalid_output" | "other";
@@ -66,7 +66,7 @@ export function failureMessage(kind: ScanFailureKind): string {
     case "runner_failed":
       return "AWS Security Agent 審查執行失敗";
     case "timeout":
-      return "掃描超過 15 分鐘，已中止";
+      return "掃描超過 60 分鐘，已中止";
     case "invalid_output":
       return "審查結果的格式不符，無法匯入";
     case "other":
