@@ -1,0 +1,17 @@
+{
+  "findingsSummaries": [
+    {
+      "findingId": "f-00000000-0000-4000-8000-000000000001",
+      "agentSpaceId": "as-00000000-0000-4000-8000-0000000000aa",
+      "codeReviewId": "cr-00000000-0000-4000-8000-0000000000bb",
+      "codeReviewJobId": "cj-00000000-0000-4000-8000-0000000000cc",
+      "name": "New GET /rest/basket/:id/summary lacks basket ownership check (IDOR/BOLA)",
+      "status": "ACTIVE",
+      "riskType": "INSECURE_DIRECT_OBJECT_REFERENCE",
+      "riskLevel": "HIGH",
+      "confidence": "HIGH",
+      "createdAt": "2026-12-14T05:44:45.261772+00:00",
+      "updatedAt": "2026-12-14T05:44:45.297311+00:00"
+    }
+  ]
+}

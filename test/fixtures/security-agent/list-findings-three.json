@@ -1,0 +1,43 @@
+{
+  "findingsSummaries": [
+    {
+      "findingId": "f-00000000-0000-4000-8000-000000000101",
+      "agentSpaceId": "as-00000000-0000-4000-8000-0000000000aa",
+      "codeReviewId": "cr-00000000-0000-4000-8000-0000000000bb",
+      "codeReviewJobId": "cj-00000000-0000-4000-8000-0000000000dd",
+      "name": "SQL query in /rest/products/search built by string concatenation",
+      "status": "ACTIVE",
+      "riskType": "SQL_INJECTION",
+      "riskLevel": "CRITICAL",
+      "confidence": "HIGH",
+      "createdAt": "2026-12-14T06:10:00.000000+00:00",
+      "updatedAt": "2026-12-14T06:10:00.000000+00:00"
+    },
+    {
+      "findingId": "f-00000000-0000-4000-8000-000000000102",
+      "agentSpaceId": "as-00000000-0000-4000-8000-0000000000aa",
+      "codeReviewId": "cr-00000000-0000-4000-8000-0000000000bb",
+      "codeReviewJobId": "cj-00000000-0000-4000-8000-0000000000dd",
+      "name": "Hardcoded JWT signing secret in lib/insecurity.ts",
+      "status": "ACTIVE",
+      "riskType": "HARDCODED_CREDENTIALS",
+      "riskLevel": "MEDIUM",
+      "confidence": "MEDIUM",
+      "createdAt": "2026-12-14T06:10:01.000000+00:00",
+      "updatedAt": "2026-12-14T06:10:01.000000+00:00"
+    },
+    {
+      "findingId": "f-00000000-0000-4000-8000-000000000103",
+      "agentSpaceId": "as-00000000-0000-4000-8000-0000000000aa",
+      "codeReviewId": "cr-00000000-0000-4000-8000-0000000000bb",
+      "codeReviewJobId": "cj-00000000-0000-4000-8000-0000000000dd",
+      "name": "<script>alert(1)</script> Reflected XSS in track-order page",
+      "status": "ACTIVE",
+      "riskType": "CROSS_SITE_SCRIPTING",
+      "riskLevel": "LOW",
+      "confidence": "LOW",
+      "createdAt": "2026-12-14T06:10:02.000000+00:00",
+      "updatedAt": "2026-12-14T06:10:02.000000+00:00"
+    }
+  ]
+}
