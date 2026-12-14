@@ -9,8 +9,8 @@
 |-------|------|------|-------------------------------|
 | dannielchung@gmail.com | D.C | **PO 兼 QA** | PO：#22、#23（與 Dev 3）、#24；QA：#18～#21、#28 |
 | sctaut@gmail.com | 彥志 | **Dev 1：平台與骨架**，兼 **AI-DLC 主線推進者** | #1～#5 |
-| Ericchou-22770@esunbank.com | 彥煒 | **Dev 2：分級與狀態規則** | #6～#10 |
-| lzh-16687@esunbank.com | 金泓 | **Dev 3：GitHub（掃描系統的 repo）與 AWS Security Agent plugin 整合** | #11～#17、#23、#25～#27 |
+| love9988911@gmail.com | 彥煒 | **Dev 2：分級與狀態規則** | #6～#10 |
+| fredli.ex@gmail.com | 金泓 | **Dev 3：GitHub（掃描系統的 repo）與 AWS Security Agent plugin 整合** | #11～#17、#23、#25～#27 |
 
 `opendiamonds@users.noreply.github.com` 是 repo 擁有者帳號的 GitHub noreply 信箱，代表 D.C。
 
