@@ -1,6 +1,6 @@
 # VulnTrack 第一版使用者故事
 
-> **故事計畫**：2 個角色（`personas.md`）、7 組、26 則故事，依使用流程分組（Q2）：同步匯入 → 分級 → 開 Issue → 修補回寫與關閉 → 列表與總覽，再加上手動維護與錯誤處理。
+> **故事計畫**：2 個角色（`personas.md`）、7 組、27 則故事，依使用流程分組（Q2）：同步匯入 → 分級 → 開 Issue → 修補回寫與關閉 → 列表與總覽，再加上手動維護與錯誤處理。
 > **優先順序**（Q3）：`vision.md` §2、§5 寫到的標 **Must**；依回答或需求審查補上的標 **Should**。Must 故事中若有補上的驗收條件，該條件後面另標「（Should）」，排開發順序時可以晚做。
 > **來源標記**：`[FRx.y]`／`[NFRx]` = `requirements.md`；`[Q<n>]` = `user-stories-questions.md` 的回答；`[RA-Q<n>]` = 需求分析問題的回答；`[R-0n]` = 需求審查留下、已接受為風險的邊角，本文件寫出預設做法；`[assumption]` = 本文件新增的假設，列在最後一節，請檢查。
 > **定位**：AWS Security Agent、CodeMender 這類工具是「漏洞來源和修補者」；VulnTrack 在它們上面一層，不管漏洞從哪個工具來，都統一排優先級、追修補期限。設計不綁定特定雲廠商，之後也能把 CodeMender 的結果接進來，跟 AWS Security Agent 並列為漏洞來源。
@@ -20,6 +20,7 @@
 | US1.3 | 匯入 AWS Security Agent 審查意見 | 資安 | Must | US1.1 | |
 | US1.4 | 重複同步不產生重複資料 | 資安 | Must | US1.2、US1.3 | |
 | US1.5 | 來源可擴充 | 資安 | Should | US1.2 | |
+| US1.6 | 由平台觸發 AWS Security Agent 審查（實驗功能） | 資安 | Should | US1.4、US1.5 | |
 | US2.1 | 系統自動算出優先級 | 資安 | Must | — | |
 | US2.2 | 系統自動算出修補期限 | 資安 | Must | US2.1 | |
 | US2.3 | 補齊待分級漏洞的分級欄位 | 資安 | Must | US1.2、US2.1 | |
@@ -104,6 +105,19 @@
 - **AC1.5.1** 來源的名稱（「手動」「Dependabot」「AWS Security Agent」）集中在一份來源清單，畫面上的名稱都從這裡來。[FR1.4]
 - **AC1.5.2** Given 測試中加入一個額外的假來源 When 跑優先級、期限、逾期、狀態流程與總覽的測試 Then 這些測試不需修改即通過。[NFR7]
 - **INVEST**：屬於結構性要求，驗證方式是一個專門的測試。
+
+### US1.6 由平台觸發 AWS Security Agent 審查（實驗功能）— Should
+
+身為**資安人員**，我想要在 VulnTrack 按一個按鈕就讓 AWS Security Agent 審查 juice-shop，結果自動成為待分級漏洞，以便審查結果不在 GitHub PR 上時也不必手動抄寫。[FR4.9][PO 決定 2026-12-14]
+
+- **AC1.6.1** Given 未啟用（`.env` 沒有 `SECURITY_AGENT_ENABLED=true` 或 `SECURITY_AGENT_TARGET_DIR`） Then 「執行 AWS Security Agent 審查」按鈕停用並說明原因。
+- **AC1.6.2** Given 假 runner 回傳 2 筆 finding When 審查完成 Then 建立 2 筆來源「AWS Security Agent」、狀態「新發現」、待分級的漏洞；再審查一次不重複建立。
+- **AC1.6.3** Given 審查進行中 When 又按一次 Then 不啟動第二次，顯示「AWS Security Agent 審查進行中」。
+- **AC1.6.4** Given runner 失敗、超過 15 分鐘或輸出不符格式 Then 顯示「AWS Security Agent 審查失敗」與原因類別，不寫入任何資料，不回 500。
+- **AC1.6.5** 子程序參數由程式固定組成，不含使用者輸入；只審查設定的目錄；Claude Code 的可用工具受限；finding 文字以純文字顯示；log 不寫 finding 內容。[A17][NFR4][NFR9]
+- **AC1.6.6** 測試一律使用注入的假 runner，不啟動真的 Claude Code。[A17]
+- **備案**：無法使用時，依 AC6.1.6 手動登錄（FR4.10）。
+- **INVEST**：先做技術驗證（OQ4），確認 plugin 能在非互動模式下產出可解析的結果，再實作；與 US1.2、US1.3 共用去重與匯入邏輯。
 
 ---
 
@@ -271,6 +285,7 @@
 - **AC6.1.3** Given 標題、受影響系統或嚴重度空白，或發現日期晚於今天 When 送出 Then 不建立；標出錯誤欄位與原因，已填內容全部保留。[FR1.1]
 - **AC6.1.4** 處理人與來源連結為選填；來源連結有填時必須是 `http://` 或 `https://` 開頭的網址，否則標出錯誤。[FR1.1][NFR4]
 - **AC6.1.5** 所有表單輸入以 zod 驗證，寫入資料庫只透過 Drizzle 參數化查詢。[NFR4]
+- **AC6.1.6** 來源可選「手動」或「AWS Security Agent」，預設「手動」。Given 來源選「AWS Security Agent」、來源連結空白 When 送出 Then 建立來源為「AWS Security Agent」的漏洞；依來源篩選時與同步匯入的同來源漏洞列在一起。用途：AWS Security Agent 的結果在 Claude Code plugin 中取得、沒有出現在 GitHub PR 時，由人登錄（`vision.md` §5 備案）。[FR1.1][PO 決定 2026-12-14]
 - **INVEST**：獨立；以 `app.request()` 測表單送出。
 
 ### US6.2 編輯漏洞 — Must

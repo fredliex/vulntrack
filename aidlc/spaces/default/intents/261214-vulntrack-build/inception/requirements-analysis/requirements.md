@@ -14,13 +14,16 @@
 
 ### FR1 漏洞資料維護
 
-- **FR1.1 新增漏洞**：系統提供表單，讓使用者手動新增一筆漏洞。欄位：標題、受影響系統、嚴重度（Critical／High／Medium／Low）、是否對外曝露、是否已有公開攻擊程式、發現日期、處理人、來源、來源連結。手動新增時來源固定為「手動」。[vision §2]
+- **FR1.1 新增漏洞**：系統提供表單，讓使用者手動新增一筆漏洞。欄位：標題、受影響系統、嚴重度（Critical／High／Medium／Low）、是否對外曝露、是否已有公開攻擊程式、發現日期、處理人、來源、來源連結。手動新增時來源可選「手動」或「AWS Security Agent」，預設「手動」；選「AWS Security Agent」用於登錄在 GitHub 以外取得的 AWS Security Agent 審查結果（例如 Claude Code 的 `aws-agents-for-devsecops` plugin）。[vision §2、§5][PO 決定 2026-12-14]
   - Given 使用者填好必填欄位（標題、受影響系統、嚴重度、發現日期）
     When 送出表單
     Then 建立一筆狀態為「新發現」的漏洞，並依 FR2 算出優先級與修補期限
   - Given 標題空白，或發現日期晚於今天
     When 送出表單
     Then 不建立漏洞；頁面標出有錯的欄位與原因，使用者已填的內容全部保留 [assumption A3]
+  - Given 來源選「AWS Security Agent」
+    When 送出表單
+    Then 建立的漏洞來源為「AWS Security Agent」，在列表依來源篩選時與同步匯入的 AWS Security Agent 漏洞列在一起；手動新增仍一定已分級（A2）[PO 決定 2026-12-14]
 - **FR1.2 編輯漏洞**：使用者可以編輯 FR1.1 的欄位（來源與來源連結除外），存檔後優先級與期限依 FR2 重算。[vision §2]
   - Given 一筆 P3 漏洞
     When 把「已有公開攻擊程式」和「對外曝露」都改成「是」，且嚴重度為 High
@@ -141,6 +144,18 @@
   - Given token 已過期
     When 同步
     Then 顯示「GitHub 同步失敗：請確認 token」，漏洞數量和內容不變
+- **FR4.9 由平台觸發 AWS Security Agent 審查（實驗功能，快速 MVP）**：使用者按「執行 AWS Security Agent 審查」，平台在本機以子程序呼叫已安裝的 Claude Code CLI（非互動模式），由它執行 `aws-agents-for-devsecops` plugin 審查 `.env` 的 `SECURITY_AGENT_TARGET_DIR` 指定的 juice-shop 本機副本；完成後把每筆 finding 匯入為漏洞：來源「AWS Security Agent」、狀態「新發現」、待分級（嚴重度若 finding 有提供則帶入，否則空白），以 finding 的識別碼（無識別碼時以「檔案 + 行號 + 標題」）去重。[PO 決定 2026-12-14][assumption A17]
+  - Given `.env` 沒有設定 `SECURITY_AGENT_ENABLED=true` 或 `SECURITY_AGENT_TARGET_DIR`
+    Then 按鈕停用並說明原因，其他功能照常
+  - Given 審查回傳 2 筆 finding
+    When 審查完成
+    Then 建立 2 筆待分級的 AWS Security Agent 漏洞；再執行一次相同的審查不會重複建立
+  - Given 審查進行中
+    When 又按一次
+    Then 不啟動第二次審查，顯示「AWS Security Agent 審查進行中」
+  - Given 審查失敗、逾時（上限 15 分鐘）或輸出格式不符
+    Then 顯示「AWS Security Agent 審查失敗」與原因類別，不寫入任何資料，不回 HTTP 500
+- **FR4.10 手動登錄 AWS Security Agent 結果**：同 FR1.1，手動新增時來源可選「AWS Security Agent」，作為 FR4.9 無法使用時的備案。[PO 決定 2026-12-14]
 
 ### FR5 一鍵開 GitHub Issue
 
@@ -228,6 +243,7 @@
 - **A13** 種子資料的發現日期是相對於啟動當天往前推的天數，不是固定日期。
 - **A14** 回應速度目標以 1,000 筆為上限估計；本機單人使用不會超過這個量級。
 - **A15** 示範 fork 是公開的，所以 VulnTrack 開的 Issue（標題、說明、期限）也公開。juice-shop 是 OWASP 故意寫滿漏洞的公開練習專案，它的漏洞本來就公開，不含公司資料，所以可以接受。[Q9]
+- **A17** FR4.9 的安全邊界：預設關閉（`SECURITY_AGENT_ENABLED=true` 才啟用）；只能審查 `SECURITY_AGENT_TARGET_DIR` 一個固定目錄；子程序的參數由程式固定組成，不接受使用者輸入的文字；限制 Claude Code 可用的工具（只允許讀檔與該 plugin 的審查工具，不允許任意 shell 與寫檔）；同一時間只跑一個審查；輸出一律當成不受信任的資料，以 zod 驗證後才寫入；log 不寫 finding 內容與程式碼片段（NFR9）。測試以注入的假 runner 取代真的 Claude Code（同 NFR1 的假 GitHub client 原則）。
 - **A16** GitHub 上的 fork 預設關閉 Issues，Dependabot 警示也要另外開啟；這兩項由使用者在 fork 的設定中手動開啟，VulnTrack 不負責。
 
 ## 6. 不包含
@@ -236,7 +252,7 @@
 - GitHub webhook、GitHub App、GitHub Code scanning 警示。[vision §3]
 - 自動建立分支、開 PR、合併 PR。[vision §3]
 - 串接 CISA KEV、EPSS 等漏洞情資來源，自動判斷「已有公開攻擊程式」。[vision §3]
-- App 程式直接呼叫 AWS Security Agent API；任何滲透測試。[vision §3]
+- App 程式直接呼叫 AWS Security Agent API；任何滲透測試。[vision §3]（例外：FR4.9 的實驗功能經由 Claude Code CLI 間接執行審查，由 PO 於 2026-12-14 決定納入；平台本身不呼叫 AWS API、不引入 agent 框架套件。）
 - 帳號登入、角色權限、寄信或通知、部署到雲端、Docker、CI/CD。[vision §3]
 - CodeMender 等其他來源的匯入（之後的版本；第一版只預留擴充能力，見 NFR7）。[Q5]
 - 「已修復」退回「處理中」（例如複測失敗）。第一版不提供；需要時再評估。
@@ -246,4 +262,5 @@
 
 - **OQ1** AWS Security Agent 在 PR 上的留言格式還沒看過：標題取「第一行文字」是否合適，要等看到實際留言再確認（A8）。[vision §4]
 - **OQ2** AWS Security Agent 的留言帳號名稱，看到實際留言後填入 `src/config.ts`。[Q7]
+- **OQ4** FR4.9 的 plugin 在非互動模式下能否完成審查、輸出格式為何（需要可解析的 JSON 或固定格式），要先做技術驗證（spike）；setup（Agent Space、IAM role、S3 bucket）必須事先由人在 Claude Code 中手動完成並核准，平台不執行 setup。
 - **OQ3** vision.md §5 原本寫「本專案自己的 repo 連接 AWS Security Agent」。依 Q6、Q9，改成連接到 juice-shop 的公開 fork；VulnTrack 自己的 repo 不必連接。若 AWS Security Agent 串接無法完成，仍可用 vision.md 的備案：用 Claude Code 的 `aws-agents-for-devsecops` plugin 審查，並手動登錄一筆 finding。

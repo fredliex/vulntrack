@@ -20,6 +20,7 @@
 | 動作 | 路徑 | 成功後重導到 | 對應故事 |
 |------|------|--------------|----------|
 | 同步 GitHub | `POST /sync` | `/?notice=sync&added=N&fixed=M` | US1.1、US7.2 |
+| 執行 AWS Security Agent 審查 | `POST /security-agent/run` | `/?notice=sa_started`；完成後重新整理列表看到 `notice=sa_done&added=N`（審查在背景執行，頁面顯示「審查進行中」與開始時間） | US1.6 |
 | 新增漏洞 | `POST /vulns` | `/vulns/:id?notice=created` | US6.1 |
 | 儲存編輯 | `POST /vulns/:id` | `/vulns/:id?notice=updated` | US6.2、US2.3 |
 | 改狀態 | `POST /vulns/:id/status` | `/vulns/:id?notice=status` | US4.1～US4.5 |
@@ -82,6 +83,19 @@
 - 篩選條件放在網址參數（`?priority=P1&status=processing&source=dependabot&overdue=1&untriaged=1&page=2`）。按「套用篩選」會回到第 1 頁；換頁保留篩選（Q6）。
 - 分頁每頁 50 筆。只有 1 頁時不顯示分頁列。`page` 超出範圍時顯示最後一頁；不合法的參數忽略（US5.1 AC5.1.5）。
 - 標題超過 80 字時在列表中截斷並加「…」，完整標題在詳細頁顯示。
+
+### S1-a2 AWS Security Agent 審查按鈕（實驗功能，US1.6）
+
+列表頁「同步 GitHub」旁邊多一個次要按鈕「執行 AWS Security Agent 審查」，標「實驗功能」。
+
+| 狀態 | 顯示 |
+|------|------|
+| 未啟用 | 按鈕停用 +「尚未啟用 AWS Security Agent 審查（.env 的 SECURITY_AGENT_ENABLED、SECURITY_AGENT_TARGET_DIR）」 |
+| 進行中 | 按鈕停用 + ℹ「AWS Security Agent 審查進行中（開始於 HH:MM），完成後重新整理即可看到結果」 |
+| 完成 | ✓「AWS Security Agent 審查完成：本次新增 N 筆」 |
+| 失敗 | ✕「AWS Security Agent 審查失敗」+ 原因（未安裝 Claude Code、逾時、輸出格式不符、其他） |
+
+不寫前端 JavaScript：進行中狀態由伺服器記錄，使用者重新整理頁面查看（Q3）。
 
 ### S1-b 同步成功
 
@@ -272,7 +286,7 @@ jsonwebtoken：Improper Restriction of Security Token Assignment   [┊待分級
 |------|---------|---------|
 | 頁面標題 | 新增漏洞 | 編輯漏洞：<標題>；待分級時為「補齊分級：<標題>」 |
 | 曝露、攻擊程式 | 只有「是／否」，預設「否」（AC6.1.2） | 有「未判斷／是／否」 |
-| 來源 | 固定「手動」，不顯示 | 唯讀顯示 |
+| 來源 | 單選「手動」或「AWS Security Agent」，預設「手動」（AC6.1.6） | 唯讀顯示 |
 | 來源連結 | 可填（選填） | 唯讀顯示（AC6.2.3） |
 | 嚴重度 | 必選，無預設 | AWS Security Agent 匯入時為空，必選 |
 | 取消 | 回列表 | 回詳細頁 |
