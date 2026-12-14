@@ -128,6 +128,11 @@
       "of": "FR4"
     },
     {
+      "id": "FR4.11",
+      "kind": "functional",
+      "of": "FR4"
+    },
+    {
       "id": "FR5",
       "kind": "functional"
     },
