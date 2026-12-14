@@ -39,5 +39,16 @@
       "CLAUDECODE",
       "CLAUDE_CODE_SESSION_ID"
     ]
+  },
+  "providers": {
+    "schemaVersion": 1,
+    "provider": "amazon-bedrock",
+    "region": "us-east-1",
+    "pendingActions": [
+      {
+        "id": "bedrock-model-access",
+        "status": "done"
+      }
+    ]
   }
 }
